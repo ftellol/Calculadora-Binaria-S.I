@@ -49,7 +49,8 @@ Suma binaria
 0 + 0 = 0
 0 + 1 = 1
 1 + 0 = 1
-1 + 1 = 10 acarreo
+1 + 1 = 0 acarreo
+1 + 1 + 1 = 1 acarreo
 """""
 def suma_binaria(binario1, binario2):
     binario1 = ''.join(binario1).zfill(8)
@@ -66,24 +67,22 @@ def suma_binaria(binario1, binario2):
         b = binario2[i]
         c = acarreo[i + 1]
 
-        #Todos son 0, el resultado 0 y el acarreo 0
         if a == 0 and b == 0 and c == 0:
             resultado[i] = 0
             acarreo[i] = 0
-        #Si uno de los dos es 1, el resultado es 1 y el acarreo 0
         elif (a == 1 and b == 0 and c == 0) or (a == 0 and b == 1 and c == 0) or (a == 0 and b == 0 and c == 1):
             resultado[i] = 1
             acarreo[i] = 0
-        #Los dos son 1, el resultado es 0 y el acarreo es 1
         elif (a == 1 and b == 1 and c == 0) or (a == 1 and b == 0 and c == 1) or (a == 0 and b == 1 and c == 1):
             resultado[i] = 0
             acarreo[i] = 1
-        #Todos son 1, resultado 1 y acarreo 1
         elif a == 1 and b == 1 and c == 1:
             resultado[i] = 1
             acarreo[i] = 1
 
     resultado_final = [acarreo[0]] + resultado
+    if resultado_final[0] == 0:
+        resultado_final = resultado_final[1:]
     return resultado_final
 
 """
@@ -101,33 +100,29 @@ def resta_binaria(binario1, binario2):
     binario1 = list(map(int, binario1))
     binario2 = list(map(int, binario2))
 
-    prestamo = [0] * 9
+    prestamo = 0
     resultado = [0] * 8
 
     for i in range(7, -1, -1):
         a = binario1[i]
         b = binario2[i]
-        c = prestamo[i + 1]
 
-        #Todos son 0 y el resultado es 0
-        if a == 0 and b == 0 and c == 0:
-            resultado[i] = 0
-            prestamo[i] = 0
-        #El primero es 1 el segundo 0, resultado 1
-        elif a==1 and b == 0 and c == 1:
-            resultado[i] = 1
-            prestamo[i] = 0
-        #los dos son 1, resultado 0
-        elif a==1 and b == 1 and c == 0:
-            resultado[i] = 0
-            prestamo[i] = 0
-        #El primero es 0 y el segundo es 1, resultado 1 con prestamo
-        elif a==0 and b == 1 and c == 1:
-            resultado[i] = 1
-            prestamo[i] = 1
+        resta = a - b - prestamo
 
-        resultado_final = [prestamo[i]] + resultado
-        return resultado_final
+        if resta == 0 or resta == 1:
+            resultado[i] = resta
+            prestamo = 0
+        elif resta == -1:
+            resultado[i] = 1
+            prestamo = 1
+        elif resta == -2:
+            resultado[i] = 0
+            prestamo = 1
+
+    resultado_final = [prestamo] + resultado
+    if resultado_final[0] == 0:
+        resultado_final = resultado_final[1:]
+    return resultado_final
 
 def main():
     datos = leer_numeros()
@@ -147,7 +142,6 @@ def main():
             print("El resultado de la resta es ", result)
     elif len(argv) == 3:
         binario1, binario2 = datos
-
         resultado1 = suma_binaria(binario1, binario2)
         resultado2 = resta_binaria(binario1, binario2)
         print("El resultado de la suma es ", resultado1, "y el resultado de la resta es ", resultado2)
